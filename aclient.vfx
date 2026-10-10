@@ -82,7 +82,7 @@ fromC 4 1 callproc: standard-cb ( ptr size nmemb userdata -- bytes-written )
             dup -> en @ 0= if
                 1 #requests +!
                 request over construct
-                { en on   me } unloop exit
+                { en on   this } unloop exit
             else drop then
         loop 
         -1 abort" Out of request objects" ;
@@ -101,9 +101,9 @@ fromC 4 1 callproc: standard-cb ( ptr size nmemb userdata -- bytes-written )
         easy CURLOPT_URL zurl[ curl_easy_setopt
         easy CURLOPT_HTTP_VERSION 2 curl_easy_setopt 
         easy CURLOPT_WRITEFUNCTION standard-cb curl_easy_setopt  \ standard callback
-        easy CURLOPT_WRITEDATA me curl_easy_setopt  \ set userdata = the request
+        easy CURLOPT_WRITEDATA this curl_easy_setopt  \ set userdata = the request
         consoledev op ! 
-    me } ;
+    this } ;
 
 : sendoff ( request aclient - )
     over { 
@@ -170,7 +170,7 @@ aclient :: process ( - )
         multi-handle @ #messages curl_multi_info_read
     ?dup while
         \ ." incoming curl message..." cr
-        me handle-curl-msg
+        this handle-curl-msg
     repeat ;
 
 : setopt ( val opt - ) 
@@ -190,9 +190,9 @@ aclient :: process ( - )
 continuation: get> ( ... url len aclient - ) ( ... - )
     ." GET: " cr
     ( xt ) {: url len aclient xt :}
-    url len aclient /request { /get  xt execute   me } aclient sendoff ;
+    url len aclient /request { /get  xt execute   this } aclient sendoff ;
 
 continuation: post> ( ... url len aclient - ) ( ... - )
     ." POST: " cr
     ( xt ) {: url len aclient xt :}
-    url len aclient /request { /post  xt execute   me } aclient sendoff ;
+    url len aclient /request { /post  xt execute   this } aclient sendoff ;

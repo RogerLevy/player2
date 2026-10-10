@@ -17,7 +17,7 @@ cstring npc$
     player2 post>
         ['] p2key-write write-xt !
         s" " setfields
-        me ;
+        this ;
 
 : npc-create-write ( cjson - )
     get-string-content npc$ place
@@ -33,7 +33,7 @@ cstring npc$
         setheaders
         ( payload len ) setfields 
         ['] npc-create-write write-xt !
-        me
+        this
 ;
 
 : npc-send ( payload len npc len - )
@@ -71,7 +71,7 @@ variable msg-waiting
             ['] listen-write write-xt !
             hist-dev op !
     \     on-complete>
-    \         me player2 remove-request
+    \         this player2 remove-request
     \ again
 ;
 
